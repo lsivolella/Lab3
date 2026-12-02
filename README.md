@@ -121,6 +121,7 @@ Os artefatos de modelagem ficam na pasta [`docs/`](docs), versionados junto com 
 
 - 🎭 **Diagrama de casos de uso:** [docs/casos-de-uso.md](docs/casos-de-uso.md)
 - 📖 **Histórias de usuário:** [docs/historias-de-usuario.md](docs/historias-de-usuario.md)
+- 🕓 **Versões entregues dos modelos:** [docs/versoes](docs/versoes)
 
 ### 🎭 Diagrama de Casos de Uso
 
