@@ -102,11 +102,12 @@ public abstract class User {
 
     /** Whether the account can log in (it was not deactivated). */
     public boolean isActive() {
-        throw new UnsupportedOperationException("Not implemented yet");
+        return deletedAt == null;
     }
 
     /** Soft-deletes the account. */
     public void deactivate(Instant now) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        deletedAt = now;
+        updatedAt = now;
     }
 }
