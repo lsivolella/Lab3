@@ -30,6 +30,13 @@ public interface StudentRepository extends MongoRepository<Student, String> {
         return findByRoleOrderByNameAsc(Role.STUDENT);
     }
 
+    Optional<Student> findByEmailAndRole(String email, Role role);
+
+    /** The student logged in with this e-mail. */
+    default Optional<Student> findStudentByEmail(String email) {
+        return findByEmailAndRole(email, Role.STUDENT);
+    }
+
     default Optional<Student> findStudent(String id) {
         return findByIdAndRole(id, Role.STUDENT);
     }

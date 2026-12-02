@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.Version;
 import org.springframework.data.mongodb.core.index.CompoundIndex;
 import org.springframework.data.mongodb.core.index.CompoundIndexes;
 import org.springframework.data.mongodb.core.mapping.Document;
@@ -37,6 +38,19 @@ public class Registration {
 
     public void setId(String id) {
         this.id = id;
+    }
+
+    // Optimistic lock: two changes saved at the same time (e.g. two tabs of the
+    // same student) cannot both pass the enrollment limits.
+    @Version
+    private Long version;
+
+    public Long getVersion() {
+        return version;
+    }
+
+    public void setVersion(Long version) {
+        this.version = version;
     }
 
     @Field(targetType = FieldType.OBJECT_ID)
@@ -103,19 +117,23 @@ public class Registration {
     }
 
     public boolean isConfirmed() {
-        throw new UnsupportedOperationException("Not implemented yet");
+        return confirmedAt != null;
     }
 
     public List<Enrollment> activeEnrollments() {
-        throw new UnsupportedOperationException("Not implemented yet");
+        return enrollments.stream().filter(Enrollment::isActive).toList();
     }
 
     public int countActive(EnrollmentType type) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        return (int) enrollments.stream()
+                .filter(enrollment -> enrollment.isActive() && enrollment.getType() == type)
+                .count();
     }
 
     public Optional<Enrollment> findActive(String offeringId) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        return enrollments.stream()
+                .filter(enrollment -> enrollment.isActive() && enrollment.getOfferingId().equals(offeringId))
+                .findFirst();
     }
 
     /**
@@ -124,26 +142,75 @@ public class Registration {
      * (countActive(type) >= type.getLimit()).
      */
     public Enrollment enroll(SubjectOffering offering, Subject subject, EnrollmentType type, Instant now) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        boolean enrolled = enrollments.stream()
+                .anyMatch(enrollment -> enrollment.isActive()
+                        && (enrollment.getOfferingId().equals(offering.getId())
+                                || enrollment.getSubjectId().equals(subject.getId())));
+
+        if (enrolled) {
+            throw new IllegalStateException("Already enrolled in this subject.");
+        }
+
+        if (countActive(type) >= type.getLimit()) {
+            throw new IllegalStateException(type == EnrollmentType.MANDATORY
+                    ? "Mandatory enrollment limit reached."
+                    : "Elective enrollment limit reached.");
+        }
+
+        if (!offering.isAcceptingEnrollments()) {
+            throw new IllegalStateException("Offering is full.");
+        }
+
+        Enrollment enrollment = new Enrollment();
+        enrollment.setOfferingId(offering.getId());
+        enrollment.setSubjectId(subject.getId());
+        enrollment.setSubjectCode(subject.getCode());
+        enrollment.setSubjectName(subject.getName());
+        enrollment.setCredits(subject.getCredits());
+        enrollment.setPrice(subject.getPrice());
+        enrollment.setType(type);
+        enrollment.setEnrolledAt(now);
+
+        enrollments.add(enrollment);
+        updatedAt = now;
+
+        return enrollment;
     }
 
     /** Cancels the active enrollment in the offering, recording the reason. */
     public Enrollment cancel(String offeringId, CancellationReason reason, Instant now) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        Enrollment enrollment = findActive(offeringId)
+                .orElseThrow(() -> new IllegalStateException("Enrollment not found."));
+
+        enrollment.cancel(reason, now);
+        updatedAt = now;
+
+        return enrollment;
     }
 
     /** Confirms the registration. Requires at least one active enrollment. */
     public void confirm(Instant now) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        if (isConfirmed()) {
+            throw new IllegalStateException("Registration already confirmed.");
+        }
+
+        if (activeEnrollments().isEmpty()) {
+            throw new IllegalStateException("Registration has no active enrollments.");
+        }
+
+        confirmedAt = now;
+        updatedAt = now;
     }
 
     /** Sum of the credits of the active enrollments. */
     public int totalCredits() {
-        throw new UnsupportedOperationException("Not implemented yet");
+        return activeEnrollments().stream().mapToInt(Enrollment::getCredits).sum();
     }
 
     /** Sum of the prices of the active enrollments. */
     public BigDecimal totalAmount() {
-        throw new UnsupportedOperationException("Not implemented yet");
+        return activeEnrollments().stream()
+                .map(Enrollment::getPrice)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 }

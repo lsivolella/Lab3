@@ -1,8 +1,11 @@
 package com.lucas.matriculas.service;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -13,7 +16,12 @@ import com.lucas.matriculas.dto.semester.OfferingRequest;
 import com.lucas.matriculas.dto.semester.OfferingResponse;
 import com.lucas.matriculas.dto.semester.SemesterRequest;
 import com.lucas.matriculas.dto.semester.SemesterResponse;
+import com.lucas.matriculas.enums.BillingNotificationType;
+import com.lucas.matriculas.enums.CancellationReason;
+import com.lucas.matriculas.enums.OfferingStatus;
 import com.lucas.matriculas.enums.SemesterStatus;
+import com.lucas.matriculas.model.Enrollment;
+import com.lucas.matriculas.model.Registration;
 import com.lucas.matriculas.model.Semester;
 import com.lucas.matriculas.model.SubjectOffering;
 import com.lucas.matriculas.repository.ProfessorRepository;
@@ -153,9 +161,68 @@ public class SemesterService {
         return toResponse(semesterRepository.save(semester));
     }
 
-    /** Implemented with the enrollment module (US09). */
+    /**
+     * Closes the enrollment period (US09): each offering becomes ACTIVE (at
+     * least 3 students) or CANCELLED; enrollments in cancelled offerings are
+     * cancelled; registrations not confirmed by the students are confirmed;
+     * billing receives the final situation of every affected student.
+     */
     public SemesterResponse closeEnrollment(String semesterId) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        Semester semester = findSemester(semesterId);
+
+        if (semester.getStatus() != SemesterStatus.ENROLLMENT_OPEN) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Enrollment period is not open.");
+        }
+
+        Instant now = Instant.now();
+
+        // Closed first, so no student enrolls while the offerings are resolved.
+        semester.close(now);
+        semesterRepository.save(semester);
+
+        List<SubjectOffering> offerings = offeringRepository.findBySemesterId(semesterId);
+        offerings.forEach(SubjectOffering::resolveEnrollmentPeriod);
+        offeringRepository.saveAll(offerings);
+
+        Set<String> cancelled = offerings.stream()
+                .filter(offering -> offering.getStatus() == OfferingStatus.CANCELLED)
+                .map(SubjectOffering::getId)
+                .collect(Collectors.toSet());
+
+        for (Registration registration : registrationRepository.findBySemesterId(semesterId)) {
+            closeRegistration(registration, cancelled, now);
+        }
+
+        return toResponse(semester);
+    }
+
+    /** Applies the closing to one student's registration and bills it if it changed. */
+    private void closeRegistration(Registration registration, Set<String> cancelledOfferings, Instant now) {
+        List<String> lost = registration.activeEnrollments().stream()
+                .map(Enrollment::getOfferingId)
+                .filter(cancelledOfferings::contains)
+                .toList();
+        lost.forEach(offeringId -> registration.cancel(offeringId, CancellationReason.OFFERING_CANCELLED, now));
+
+        BillingNotificationType notice = null;
+
+        if (!registration.isConfirmed()) {
+            // Nothing left to bill: the student was never billed, so no notice.
+            if (!registration.activeEnrollments().isEmpty()) {
+                registration.confirm(now);
+                notice = BillingNotificationType.CONFIRMATION;
+            }
+        } else if (!lost.isEmpty()) {
+            notice = BillingNotificationType.ADJUSTMENT;
+        }
+
+        if (!lost.isEmpty() || notice != null) {
+            registrationRepository.save(registration);
+        }
+
+        if (notice != null) {
+            billingService.notifyRegistration(registration, notice);
+        }
     }
 
     private Semester findSemester(String id) {

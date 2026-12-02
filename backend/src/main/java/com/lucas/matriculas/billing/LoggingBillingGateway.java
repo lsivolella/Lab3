@@ -18,6 +18,12 @@ public class LoggingBillingGateway implements BillingGateway {
 
     @Override
     public void send(BillingNotification notification) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        log.info(
+                "Billing notification {}: student {}, semester {}, {} subject(s), total {}",
+                notification.getType(),
+                notification.getStudentId(),
+                notification.getSemesterId(),
+                notification.getItems().size(),
+                notification.getTotalAmount());
     }
 }

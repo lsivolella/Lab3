@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.CompoundIndex;
@@ -97,6 +98,15 @@ public class BillingNotification {
 
     /** Builds the notification from the registration's active enrollments. */
     public static BillingNotification from(Registration registration, BillingNotificationType type, Instant now) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        BillingNotification notification = new BillingNotification();
+        notification.setStudentId(registration.getStudentId());
+        notification.setSemesterId(registration.getSemesterId());
+        notification.setType(type);
+        notification.setItems(registration.activeEnrollments().stream()
+                .map(BillingItem::from)
+                .collect(Collectors.toCollection(ArrayList::new)));
+        notification.setTotalAmount(registration.totalAmount());
+        notification.setSentAt(now);
+        return notification;
     }
 }

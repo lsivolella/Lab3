@@ -131,10 +131,16 @@ public class Enrollment {
     }
 
     public boolean isActive() {
-        throw new UnsupportedOperationException("Not implemented yet");
+        return status == EnrollmentStatus.ACTIVE;
     }
 
     public void cancel(CancellationReason reason, Instant now) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        if (!isActive()) {
+            throw new IllegalStateException("Enrollment is already cancelled.");
+        }
+
+        status = EnrollmentStatus.CANCELLED;
+        cancellationReason = reason;
+        cancelledAt = now;
     }
 }

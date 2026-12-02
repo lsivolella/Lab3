@@ -5,5 +5,10 @@ import com.lucas.matriculas.enums.EnrollmentType;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
-public record EnrollmentRequest(@NotBlank String offeringId, @NotNull EnrollmentType type) {
+public record EnrollmentRequest(
+        @NotBlank(message = "Offering is required.")
+        String offeringId,
+
+        @NotNull(message = "Enrollment type is required.")
+        EnrollmentType type) {
 }

@@ -44,4 +44,14 @@ public class BillingItem {
     public void setPrice(BigDecimal price) {
         this.price = price;
     }
+
+    /** The subject of an active enrollment, with the price copied when enrolling. */
+    public static BillingItem from(Enrollment enrollment) {
+        BillingItem item = new BillingItem();
+        item.setSubjectCode(enrollment.getSubjectCode());
+        item.setSubjectName(enrollment.getSubjectName());
+        item.setCredits(enrollment.getCredits());
+        item.setPrice(enrollment.getPrice());
+        return item;
+    }
 }
