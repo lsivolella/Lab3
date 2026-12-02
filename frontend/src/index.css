@@ -1,0 +1,32 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens, based on the reference palette: warm cream backgrounds,
+ * near-black panels and an amber accent. Use them as Tailwind classes, e.g.
+ * bg-cream-100, text-ink-900, bg-brand-400.
+ */
+@theme {
+    --font-sans:
+        'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+
+    --color-cream-50: #f7f3ef;
+    --color-cream-100: #eae3dc;
+    --color-cream-200: #dcc9b2;
+    --color-cream-300: #a38d6f;
+
+    --color-ink-900: #060504;
+    --color-ink-800: #1b1714;
+    --color-ink-700: #2c2522;
+    --color-ink-500: #56463e;
+    --color-ink-400: #959391;
+
+    --color-brand-300: #efc27d;
+    --color-brand-400: #e4a449;
+    --color-brand-600: #a26631;
+}
+
+@layer base {
+    body {
+        @apply bg-cream-100 text-ink-900 antialiased;
+    }
+}
