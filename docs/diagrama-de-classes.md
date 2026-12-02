@@ -259,6 +259,7 @@ classDiagram
     class UserService {
         +getCurrentUser(String email) UserResponse
         +changePassword(String email, ChangePasswordRequest request) void
+        +normalizeEmail(String email)$ String
     }
 
     class AppUserDetailsService {
@@ -361,7 +362,7 @@ classDiagram
 
 | Classe                            | Responsabilidade                                                                                                                                                                                                                                 |
 | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `UserService`                     | Usuário logado (`/me`) e troca de senha.                                                                                                                                                                                                         |
+| `UserService`                     | Usuário logado (`/me`), troca de senha e normalização do e-mail (sem espaços, minúsculas), usada no login e nos cadastros.                                                                                                                                                                                                         |
 | `AppUserDetailsService`           | Ponte com o Spring Security: carrega o usuário pelo e-mail para validar a senha no login; contas excluídas não entram.                                                                                                                           |
 | `CourseService`, `SubjectService` | Cadastros da secretaria, com as regras de exclusão (curso com alunos, disciplina já ofertada).                                                                                                                                                   |
 | `ProfessorService`, `StudentService` | Cadastro de professores e alunos com senha inicial; e-mail e número de matrícula únicos; aluno com matrículas é desativado em vez de apagado.                                                                                                 |
@@ -411,3 +412,4 @@ Os demais repositórios (`UserRepository`, `StudentRepository`, `ProfessorReposi
 | Versão | Data       | Entrega            | Alterações      |
 | ------ | ---------- | ------------------ | --------------- |
 | v1     | 02/12/2026 | Projeto Estrutural | Versão inicial. |
+| v2     | 02/12/2026 | Autenticação       | `UserService.normalizeEmail`: o e-mail é comparado sem diferença de maiúsculas no login, no _seed_ e nos cadastros. |

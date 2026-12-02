@@ -95,8 +95,8 @@ flowchart TB
 
 ```mermaid
 flowchart TB
-    pages["pages<br/><i>Login, Courses, Subjects, Professors, Students,<br/>Semesters, Offerings, MyRegistration,<br/>MyClasses, Profile</i>"]
-    components["components<br/><i>AppLayout, OfferingCard, RegistrationSummary,<br/>StudentList, forms/, ui/</i>"]
+    pages["pages<br/><i>Login, Home, Profile, Courses, Subjects,<br/>Professors, Students, Semesters, Offerings,<br/>MyRegistration, MyClasses</i>"]
+    components["components<br/><i>AppLayout, AuthLayout, ChangePasswordForm,<br/>OfferingCard, RegistrationSummary,<br/>StudentList, forms/, ui/</i>"]
     routes["routes<br/><i>RequireAuth, RequireRole</i>"]
     hooks["hooks<br/><i>useAuth</i>"]
     context["context<br/><i>AuthProvider</i>"]
@@ -114,6 +114,7 @@ flowchart TB
     components --> types
     components --> utils
     routes --> hooks
+    routes --> types
     hooks --> context
     context --> api
     context --> types
@@ -138,3 +139,4 @@ flowchart TB
 | Versão | Data       | Entrega            | Alterações      |
 | ------ | ---------- | ------------------ | --------------- |
 | v1     | 02/12/2026 | Projeto Estrutural | Versão inicial. |
+| v2     | 02/12/2026 | Autenticação       | Frontend: página inicial por perfil (`Home`), `AuthLayout` e `ChangePasswordForm`; `routes` passa a usar `types` (papel exigido por `RequireRole`). |
