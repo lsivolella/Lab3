@@ -121,8 +121,10 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
 
-        configuration.setAllowedOrigins(
-                List.of("http://localhost:5173"));
+        // The Vite dev server (5173, or the next free port when 5173 is busy).
+        // Its proxy forwards the browser's Origin header to the API.
+        configuration.setAllowedOriginPatterns(
+                List.of("http://localhost:[*]"));
         configuration.setAllowedMethods(
                 List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(
