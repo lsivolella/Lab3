@@ -5,3 +5,4 @@ Cópias congeladas dos modelos UML ao fim de cada entrega do laboratório. Os do
 | Versão | Pasta                              | Tag Git      | Data       | Entrega           | Conteúdo                                       |
 | ------ | ---------------------------------- | ------------ | ---------- | ----------------- | ---------------------------------------------- |
 | v1     | [v1-analise](v1-analise)           | `v1-analise` | 02/12/2026 | Modelo de Análise | Histórias de usuário e diagrama de casos de uso |
+| v2     | [v2-estrutural](v2-estrutural)     | `v2-estrutural` | 02/12/2026 | Projeto Estrutural | Diagramas de classes e de pacotes, modelo de dados e projeto Spring Boot com os _stubs_ dos métodos; casos de uso e histórias sem alterações desde a v1 |
