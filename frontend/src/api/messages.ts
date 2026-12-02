@@ -47,7 +47,28 @@ const MESSAGES: Record<string, string> = {
     'End date must be after start date.':
         'A data de término deve ser posterior à de início.',
 
+    // Student registration
+    'No enrollment period has been opened yet.':
+        'Nenhum período de matrículas foi aberto ainda.',
+    'Enrollment period is not open.':
+        'O período de matrículas não está aberto.',
+    'Already enrolled in this subject.':
+        'Você já está matriculado nesta disciplina.',
+    'Mandatory enrollment limit reached.':
+        'Você já tem 4 disciplinas obrigatórias.',
+    'Elective enrollment limit reached.':
+        'Você já tem 2 disciplinas optativas.',
+    'Offering is full.': 'Esta disciplina está lotada.',
+    'Enrollment not found.': 'Matrícula não encontrada.',
+    'Registration already confirmed.': 'Sua matrícula já está confirmada.',
+    'Registration has no active enrollments.':
+        'Matricule-se em ao menos uma disciplina antes de confirmar.',
+    'Registration changed at the same time. Try again.':
+        'Sua matrícula foi alterada ao mesmo tempo em outra janela. Tente novamente.',
+
     // Validation (per field)
+    'Offering is required.': 'Escolha a disciplina.',
+    'Enrollment type is required.': 'Escolha o tipo da matrícula.',
     'Year is required.': 'Informe o ano.',
     'Year must be between 2000 and 2100.': 'Informe um ano entre 2000 e 2100.',
     'Term is required.': 'Escolha o semestre.',

@@ -12,6 +12,8 @@ interface ConfirmDeleteProps {
     onClose: () => void;
     /** Text of the confirm button. */
     confirmLabel?: string;
+    /** Text of the button that closes the dialog without acting. */
+    dismissLabel?: string;
 }
 
 /** Asks before deleting a record and shows why the API refused it, if it did. */
@@ -21,6 +23,7 @@ export function ConfirmDelete({
     onConfirm,
     onClose,
     confirmLabel = 'Excluir',
+    dismissLabel = 'Cancelar',
 }: ConfirmDeleteProps) {
     const [deleting, setDeleting] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -45,7 +48,7 @@ export function ConfirmDelete({
                 <div className="text-sm text-ink-700">{children}</div>
                 <div className="flex justify-end gap-2">
                     <Button variant="ghost" onClick={onClose}>
-                        Cancelar
+                        {dismissLabel}
                     </Button>
                     <Button
                         variant="danger"

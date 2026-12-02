@@ -57,6 +57,7 @@ export function EnrollmentPeriodForm({
             saving={form.saving}
             onSubmit={handleSubmit}
             onClose={onClose}
+            submitLabel="Abrir período"
         >
             <p className="text-sm text-ink-500 sm:col-span-6">
                 Depois de aberto o período, o currículo não pode mais ser

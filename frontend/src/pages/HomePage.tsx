@@ -60,16 +60,19 @@ const FEATURES: Record<Role, Feature[]> = {
             icon: BookOpen,
             title: 'Disciplinas ofertadas',
             text: 'Veja as disciplinas do semestre e as vagas restantes.',
+            to: '/ofertas',
         },
         {
             icon: ClipboardList,
             title: 'Minha matrícula',
             text: 'Escolha até 4 disciplinas obrigatórias e 2 optativas.',
+            to: '/minha-matricula',
         },
         {
             icon: Receipt,
             title: 'Cobranças',
             text: 'Ao confirmar a matrícula, o sistema de cobranças é avisado.',
+            to: '/minha-matricula',
         },
     ],
     PROFESSOR: [

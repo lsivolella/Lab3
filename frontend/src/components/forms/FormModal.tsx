@@ -9,6 +9,8 @@ interface FormModalProps {
     saving: boolean;
     onSubmit: () => void;
     onClose: () => void;
+    /** Text of the submit button. */
+    submitLabel?: string;
     /** Fields on a 6-column grid (use sm:col-span-*). */
     children: ReactNode;
 }
@@ -20,6 +22,7 @@ export function FormModal({
     saving,
     onSubmit,
     onClose,
+    submitLabel = 'Salvar',
     children,
 }: FormModalProps) {
     function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -37,7 +40,7 @@ export function FormModal({
                         Cancelar
                     </Button>
                     <Button type="submit" variant="dark" loading={saving}>
-                        Salvar
+                        {submitLabel}
                     </Button>
                 </div>
             </form>

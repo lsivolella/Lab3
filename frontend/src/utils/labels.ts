@@ -1,5 +1,6 @@
 // Portuguese labels and badge colors of the statuses sent by the API.
 
+import type { EnrollmentType } from '../types/registration';
 import type { OfferingStatus, SemesterStatus } from '../types/semester';
 
 export type Tone = 'neutral' | 'brand' | 'success' | 'warning' | 'danger';
@@ -20,4 +21,9 @@ export const OFFERING_STATUS: Record<OfferingStatus, StatusLabel> = {
     FULL: { label: 'Lotada', tone: 'warning' },
     ACTIVE: { label: 'Ativa', tone: 'success' },
     CANCELLED: { label: 'Cancelada', tone: 'danger' },
+};
+
+export const ENROLLMENT_TYPE: Record<EnrollmentType, string> = {
+    MANDATORY: 'Obrigatória',
+    ELECTIVE: 'Optativa',
 };

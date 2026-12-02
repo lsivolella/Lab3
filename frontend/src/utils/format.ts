@@ -20,6 +20,16 @@ export function formatDate(isoDate: string): string {
     return `${day}/${month}/${year}`;
 }
 
+const dateTime = new Intl.DateTimeFormat('pt-BR', {
+    dateStyle: 'short',
+    timeStyle: 'short',
+});
+
+/** Instant from the API -> "10/01/2027, 14:30" in the local time zone. */
+export function formatDateTime(instant: string): string {
+    return dateTime.format(new Date(instant));
+}
+
 /** "10/01/2027 a 24/01/2027", or null before the dates are set. */
 export function formatPeriod(period: {
     enrollmentStart: string | null;

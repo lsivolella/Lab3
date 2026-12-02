@@ -1,9 +1,11 @@
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router';
 import { AppLayout } from './components/AppLayout';
 import { AuthProvider } from './context/AuthProvider';
+import { AvailableOfferingsPage } from './pages/AvailableOfferingsPage';
 import { CoursesPage } from './pages/CoursesPage';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
+import { MyRegistrationPage } from './pages/MyRegistrationPage';
 import { ProfessorsPage } from './pages/ProfessorsPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { SemesterPage } from './pages/SemesterPage';
@@ -45,6 +47,19 @@ const router = createBrowserRouter([
                             {
                                 path: '/semestres/:id',
                                 element: <SemesterPage />,
+                            },
+                        ],
+                    },
+                    {
+                        element: <RequireRole roles={['STUDENT']} />,
+                        children: [
+                            {
+                                path: '/ofertas',
+                                element: <AvailableOfferingsPage />,
+                            },
+                            {
+                                path: '/minha-matricula',
+                                element: <MyRegistrationPage />,
                             },
                         ],
                     },

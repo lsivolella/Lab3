@@ -1,13 +1,19 @@
-import { ArrowLeft, CalendarCheck, Plus } from 'lucide-react';
+import { ArrowLeft, Plus } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { professorsApi } from '../api/professors';
-import { getSemester, listOfferings, removeOffering } from '../api/semesters';
+import {
+    closeEnrollment,
+    getSemester,
+    listOfferings,
+    removeOffering,
+} from '../api/semesters';
 import { subjectsApi } from '../api/subjects';
 import { ConfirmDelete } from '../components/ConfirmDelete';
 import { EnrollmentPeriodForm } from '../components/forms/EnrollmentPeriodForm';
 import { OfferingForm } from '../components/forms/OfferingForm';
 import { PageHeader } from '../components/PageHeader';
+import { PeriodCard } from '../components/PeriodCard';
 import { RecordTable } from '../components/RecordTable';
 import { StatusBadge } from '../components/StatusBadge';
 import { Alert } from '../components/ui/Alert';
@@ -15,8 +21,7 @@ import { Button } from '../components/ui/Button';
 import { useList } from '../hooks/useList';
 import { useResource } from '../hooks/useResource';
 import type { OfferingResponse, SemesterResponse } from '../types/semester';
-import { formatPeriod } from '../utils/format';
-import { OFFERING_STATUS, SEMESTER_STATUS } from '../utils/labels';
+import { OFFERING_STATUS } from '../utils/labels';
 
 /** What the secretary can do with the period, by the semester status. */
 function periodHint(semester: SemesterResponse, offerings: number): string {
@@ -27,7 +32,7 @@ function periodHint(semester: SemesterResponse, offerings: number): string {
                 : 'Ao abrir o período, o currículo fica fechado para mudanças.';
         case 'ENROLLMENT_OPEN':
             return semester.enrollmentOpen
-                ? 'Os alunos podem se matricular hoje.'
+                ? 'Os alunos podem se matricular hoje. Ao encerrar, as disciplinas com menos de 3 alunos são canceladas.'
                 : 'Hoje está fora das datas do período: os alunos não podem se matricular.';
         case 'CLOSED':
             return 'Período encerrado. As disciplinas com menos de 3 alunos foram canceladas.';
@@ -50,6 +55,7 @@ export function SemesterPage() {
     );
     const [removing, setRemoving] = useState<OfferingResponse | null>(null);
     const [opening, setOpening] = useState(false);
+    const [closing, setClosing] = useState(false);
 
     const current = semester.data;
     const planning = current?.status === 'PLANNING';
@@ -85,46 +91,30 @@ export function SemesterPage() {
             />
 
             {current && (
-                <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-white p-6 shadow-sm ring-1 ring-cream-200">
-                    <div className="flex items-start gap-4">
-                        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-ink-900 text-brand-400">
-                            <CalendarCheck
-                                className="size-5"
-                                aria-hidden="true"
-                            />
-                        </span>
-                        <div className="space-y-1">
-                            <div className="flex flex-wrap items-center gap-2">
-                                <h2 className="font-semibold">
-                                    Período de matrículas
-                                </h2>
-                                <StatusBadge
-                                    {...SEMESTER_STATUS[current.status]}
-                                />
-                            </div>
-                            {formatPeriod(current) && (
-                                <p className="text-sm">
-                                    {formatPeriod(current)}
-                                </p>
-                            )}
-                            <p className="text-sm text-ink-500">
-                                {periodHint(
-                                    current,
-                                    offerings.items?.length ?? 0,
-                                )}
-                            </p>
-                        </div>
-                    </div>
-                    {planning && (
-                        <Button
-                            variant="dark"
-                            disabled={!offerings.items?.length}
-                            onClick={() => setOpening(true)}
-                        >
-                            Abrir período de matrículas
-                        </Button>
-                    )}
-                </div>
+                <PeriodCard
+                    semester={current}
+                    hint={periodHint(current, offerings.items?.length ?? 0)}
+                    action={
+                        planning ? (
+                            <Button
+                                variant="dark"
+                                disabled={!offerings.items?.length}
+                                onClick={() => setOpening(true)}
+                            >
+                                Abrir período de matrículas
+                            </Button>
+                        ) : (
+                            current.status === 'ENROLLMENT_OPEN' && (
+                                <Button
+                                    variant="dark"
+                                    onClick={() => setClosing(true)}
+                                >
+                                    Encerrar período de matrículas
+                                </Button>
+                            )
+                        )
+                    }
+                />
             )}
 
             <RecordTable
@@ -201,6 +191,42 @@ export function SemesterPage() {
                 >
                     Remover <strong>{removing.subjectCode}</strong>{' '}
                     {removing.subjectName} do currículo de {current.label}?
+                </ConfirmDelete>
+            )}
+
+            {closing && current && (
+                <ConfirmDelete
+                    title="Encerrar período de matrículas"
+                    confirmLabel="Encerrar período"
+                    dismissLabel="Voltar"
+                    onClose={() => setClosing(false)}
+                    onConfirm={async () => {
+                        await closeEnrollment(current.id);
+                        await Promise.all([
+                            semester.reload(),
+                            offerings.reload(),
+                        ]);
+                    }}
+                >
+                    <p>
+                        Encerrar as matrículas de{' '}
+                        <strong>{current.label}</strong>? Esta ação não pode ser
+                        desfeita.
+                    </p>
+                    <ul className="mt-3 list-disc space-y-1 pl-5">
+                        <li>
+                            Disciplinas com pelo menos 3 alunos ficam ativas; as
+                            demais são canceladas, com as matrículas nelas.
+                        </li>
+                        <li>
+                            Matrículas não confirmadas pelos alunos são
+                            confirmadas.
+                        </li>
+                        <li>
+                            O sistema de cobranças recebe a situação final dos
+                            alunos afetados.
+                        </li>
+                    </ul>
                 </ConfirmDelete>
             )}
 

@@ -20,6 +20,8 @@ interface RecordTableProps<T extends { id: string }> {
     onDelete?: (item: T) => void;
     /** Rows without actions, e.g. deactivated accounts. */
     readOnly?: (item: T) => boolean;
+    /** Text of the delete button, e.g. "Cancelar matrícula". */
+    deleteLabel?: string;
 }
 
 /** List of a secretary record, with edit and delete buttons on each row. */
@@ -31,6 +33,7 @@ export function RecordTable<T extends { id: string }>({
     onEdit,
     onDelete,
     readOnly,
+    deleteLabel = 'Excluir',
 }: RecordTableProps<T>) {
     const hasActions = Boolean(onEdit ?? onDelete);
 
@@ -59,13 +62,13 @@ export function RecordTable<T extends { id: string }>({
                             <th
                                 key={column.header}
                                 scope="col"
-                                className={`px-6 py-4 font-medium ${column.className ?? ''}`}
+                                className={`px-4 py-4 font-medium sm:px-6 ${column.className ?? ''}`}
                             >
                                 {column.header}
                             </th>
                         ))}
                         {hasActions && (
-                            <th scope="col" className="px-6 py-4">
+                            <th scope="col" className="px-4 py-4 sm:px-6">
                                 <span className="sr-only">Ações</span>
                             </th>
                         )}
@@ -77,13 +80,13 @@ export function RecordTable<T extends { id: string }>({
                             {columns.map((column) => (
                                 <td
                                     key={column.header}
-                                    className={`px-6 py-4 ${column.className ?? ''}`}
+                                    className={`px-4 py-4 sm:px-6 ${column.className ?? ''}`}
                                 >
                                     {column.cell(item)}
                                 </td>
                             ))}
                             {hasActions && (
-                                <td className="px-6 py-3">
+                                <td className="px-4 py-3 sm:px-6">
                                     {!readOnly?.(item) && (
                                         <div className="flex justify-end gap-1">
                                             {onEdit && (
@@ -105,7 +108,7 @@ export function RecordTable<T extends { id: string }>({
                                             {onDelete && (
                                                 <button
                                                     type="button"
-                                                    title="Excluir"
+                                                    title={deleteLabel}
                                                     onClick={() =>
                                                         onDelete(item)
                                                     }
@@ -116,7 +119,7 @@ export function RecordTable<T extends { id: string }>({
                                                         aria-hidden="true"
                                                     />
                                                     <span className="sr-only">
-                                                        Excluir
+                                                        {deleteLabel}
                                                     </span>
                                                 </button>
                                             )}

@@ -59,6 +59,14 @@ export function removeOffering(
     });
 }
 
+/** Resolves the offerings and bills the students; cannot be undone. */
+export function closeEnrollment(semesterId: string): Promise<SemesterResponse> {
+    return api<SemesterResponse>(
+        `/semesters/${semesterId}/enrollment-period/close`,
+        { method: 'POST' },
+    );
+}
+
 export function openEnrollment(
     semesterId: string,
     request: EnrollmentPeriodRequest,

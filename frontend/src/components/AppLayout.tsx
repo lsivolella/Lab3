@@ -1,6 +1,7 @@
 import {
     BookOpen,
     CalendarRange,
+    ClipboardList,
     GraduationCap,
     House,
     Library,
@@ -30,7 +31,14 @@ const ROLE_ITEMS: Record<Role, NavItem[]> = {
         { to: '/alunos', label: 'Alunos', icon: Users },
         { to: '/semestres', label: 'Semestres', icon: CalendarRange },
     ],
-    STUDENT: [],
+    STUDENT: [
+        { to: '/ofertas', label: 'Disciplinas ofertadas', icon: BookOpen },
+        {
+            to: '/minha-matricula',
+            label: 'Minha matrícula',
+            icon: ClipboardList,
+        },
+    ],
     PROFESSOR: [],
 };
 
