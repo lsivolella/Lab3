@@ -1,5 +1,6 @@
 package com.lucas.matriculas.repository;
 
+import java.util.Collection;
 import java.util.Optional;
 
 import org.springframework.data.mongodb.repository.MongoRepository;
@@ -13,4 +14,7 @@ public interface SemesterRepository extends MongoRepository<Semester, String> {
 
     /** At most one semester has its enrollment period open at a time. */
     Optional<Semester> findFirstByStatus(SemesterStatus status);
+
+    /** Whether any of the semesters is still in progress (not closed). */
+    boolean existsByIdInAndStatusNot(Collection<String> ids, SemesterStatus status);
 }

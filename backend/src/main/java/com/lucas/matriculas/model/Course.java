@@ -58,14 +58,16 @@ public class Course {
 
     /** Adds a subject to the course, ignoring duplicates. */
     public void addSubject(String subjectId) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        if (!hasSubject(subjectId)) {
+            subjectIds.add(subjectId);
+        }
     }
 
     public void removeSubject(String subjectId) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        subjectIds.remove(subjectId);
     }
 
     public boolean hasSubject(String subjectId) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        return subjectIds.contains(subjectId);
     }
 }

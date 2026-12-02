@@ -16,4 +16,7 @@ public interface RegistrationRepository extends MongoRepository<Registration, St
 
     /** All registrations of a semester, used when the period is closed. */
     List<Registration> findBySemesterId(String semesterId);
+
+    /** Registrations of a student in every semester. */
+    List<Registration> findByStudentId(String studentId);
 }

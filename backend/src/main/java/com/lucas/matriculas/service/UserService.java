@@ -47,6 +47,40 @@ public class UserService {
         userRepository.save(user);
     }
 
+    /**
+     * Fills the account fields of a professor or student created or changed by
+     * the secretary. The email must not belong to another user. The password
+     * is required for a new account; for an existing one, blank keeps it.
+     */
+    public void applyAccount(User user, String name, String email, String password, Instant now) {
+        String normalizedEmail = normalizeEmail(email);
+        boolean isNew = user.getId() == null;
+
+        userRepository.findByEmail(normalizedEmail)
+                .filter(owner -> isNew || !owner.getId().equals(user.getId()))
+                .ifPresent(owner -> {
+                    throw new FieldErrorException(HttpStatus.CONFLICT, "email", "Email already registered.");
+                });
+
+        boolean hasPassword = password != null && !password.isBlank();
+
+        if (isNew && !hasPassword) {
+            throw new FieldErrorException(HttpStatus.BAD_REQUEST, "password", "Password is required.");
+        }
+
+        user.setName(name.trim());
+        user.setEmail(normalizedEmail);
+        user.setUpdatedAt(now);
+
+        if (hasPassword) {
+            user.setPasswordHash(passwordEncoder.encode(password));
+        }
+
+        if (isNew) {
+            user.setCreatedAt(now);
+        }
+    }
+
     /** Emails are stored trimmed and in lower case, so login ignores case. */
     public static String normalizeEmail(String email) {
         return email.trim().toLowerCase(Locale.ROOT);

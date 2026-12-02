@@ -9,7 +9,15 @@ import jakarta.validation.constraints.Size;
  * when creating and optional when updating (blank keeps the current one).
  */
 public record ProfessorRequest(
-        @NotBlank @Size(max = 150) String name,
-        @NotBlank @Email @Size(max = 254) String email,
-        @Size(min = 8, max = 72) String password) {
+        @NotBlank(message = "Name is required.")
+        @Size(max = 150, message = "Name must be at most 150 characters.")
+        String name,
+
+        @NotBlank(message = "Email is required.")
+        @Email(message = "Invalid email.")
+        @Size(max = 254, message = "Email must be at most 254 characters.")
+        String email,
+
+        @Size(min = 8, max = 72, message = "Password must be between 8 and 72 characters.")
+        String password) {
 }
