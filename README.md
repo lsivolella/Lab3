@@ -94,6 +94,19 @@ Quando o aluno confirma a matrícula do semestre, o **sistema de cobranças** é
 
 - **Limites por aluno:** até **4 matrículas obrigatórias** (1ª opção) e **2 optativas** (alternativas) por semestre, sem repetir disciplina. O tipo é escolhido pelo aluno no momento da matrícula.
 - **Período de matrículas:** matricular e cancelar só são possíveis entre as datas de início e fim definidas pela secretaria, e enquanto o período não for encerrado. Só um semestre fica com o período aberto por vez.
+- **Ciclo de vida de um semestre:**
+
+    ```mermaid
+    stateDiagram-v2
+        [*] --> PLANEJAMENTO: secretaria cria o semestre
+        PLANEJAMENTO --> PLANEJAMENTO: secretaria altera o currículo
+        PLANEJAMENTO --> MATRICULAS_ABERTAS: secretaria abre o período
+        MATRICULAS_ABERTAS --> ENCERRADO: secretaria encerra o período
+        ENCERRADO --> [*]
+    ```
+
+    No código, os estados são `PLANNING`, `ENROLLMENT_OPEN` e `CLOSED`. Com o período aberto, os alunos só conseguem se matricular entre as datas de início e fim.
+
 - **Limite de 60 alunos:** ao atingir 60 inscritos, a oferta fica _Lotada_ e para de aceitar matrículas. A contagem de vagas é atualizada de forma atômica no banco, para dois alunos não ocuparem a última vaga ao mesmo tempo. Se alguém cancelar com o período aberto, a oferta volta a aceitar matrículas.
 - **Mínimo de 3 alunos:** no encerramento do período, ofertas com 3 ou mais alunos ficam _Ativas_ (vão ocorrer no semestre); com menos, ficam _Canceladas_, junto com as matrículas nelas.
 - **Ciclo de vida de uma oferta:**
@@ -110,6 +123,8 @@ Quando o aluno confirma a matrícula do semestre, o **sistema de cobranças** é
         CANCELADA --> [*]
     ```
 
+    No código, os estados são `OPEN`, `FULL`, `ACTIVE` e `CANCELLED`.
+
 - **Notificação de cobrança:** o sistema de cobranças é notificado quando o aluno **confirma a matrícula do semestre**. Depois da confirmação, cada nova matrícula ou cancelamento envia a nova situação, que substitui a anterior. No encerramento do período, os alunos afetados por disciplinas canceladas geram um **aviso de ajuste**, e as matrículas ainda não confirmadas são confirmadas automaticamente e notificadas.
 - **Sistema de cobranças simulado:** por ser externo, o sistema de cobranças é representado por uma interface no backend; a implementação do protótipo registra cada notificação no banco e no log.
 
@@ -121,6 +136,9 @@ Os artefatos de modelagem ficam na pasta [`docs/`](docs), versionados junto com 
 
 - 🎭 **Diagrama de casos de uso:** [docs/casos-de-uso.md](docs/casos-de-uso.md)
 - 📖 **Histórias de usuário:** [docs/historias-de-usuario.md](docs/historias-de-usuario.md)
+- 🧩 **Diagrama de classes (domínio e camada de serviço):** [docs/diagrama-de-classes.md](docs/diagrama-de-classes.md)
+- 📦 **Diagrama de pacotes (visão lógica):** [docs/diagrama-de-pacotes.md](docs/diagrama-de-pacotes.md)
+- 🗃 **Modelo de dados (coleções do MongoDB):** [docs/modelo-de-dados.md](docs/modelo-de-dados.md)
 - 🕓 **Versões entregues dos modelos:** [docs/versoes](docs/versoes)
 
 ### 🎭 Diagrama de Casos de Uso
