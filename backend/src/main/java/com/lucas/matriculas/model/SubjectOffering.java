@@ -87,12 +87,12 @@ public class SubjectOffering {
     }
 
     public int remainingSeats() {
-        throw new UnsupportedOperationException("Not implemented yet");
+        return Math.max(0, MAX_STUDENTS - enrolledCount);
     }
 
     /** OPEN offerings accept new enrollments; FULL ones do not. */
     public boolean isAcceptingEnrollments() {
-        throw new UnsupportedOperationException("Not implemented yet");
+        return status == OfferingStatus.OPEN;
     }
 
     /**
@@ -100,6 +100,7 @@ public class SubjectOffering {
      * MIN_STUDENTS enrolled, CANCELLED otherwise. Returns the new status.
      */
     public OfferingStatus resolveEnrollmentPeriod() {
-        throw new UnsupportedOperationException("Not implemented yet");
+        status = enrolledCount >= MIN_STUDENTS ? OfferingStatus.ACTIVE : OfferingStatus.CANCELLED;
+        return status;
     }
 }

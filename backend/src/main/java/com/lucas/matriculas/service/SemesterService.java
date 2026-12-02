@@ -1,14 +1,21 @@
 package com.lucas.matriculas.service;
 
+import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.lucas.matriculas.dto.semester.EnrollmentPeriodRequest;
 import com.lucas.matriculas.dto.semester.OfferingRequest;
 import com.lucas.matriculas.dto.semester.OfferingResponse;
 import com.lucas.matriculas.dto.semester.SemesterRequest;
 import com.lucas.matriculas.dto.semester.SemesterResponse;
+import com.lucas.matriculas.enums.SemesterStatus;
+import com.lucas.matriculas.model.Semester;
+import com.lucas.matriculas.model.SubjectOffering;
 import com.lucas.matriculas.repository.ProfessorRepository;
 import com.lucas.matriculas.repository.RegistrationRepository;
 import com.lucas.matriculas.repository.SemesterRepository;
@@ -30,6 +37,7 @@ public class SemesterService {
     private final ProfessorRepository professorRepository;
     private final RegistrationRepository registrationRepository;
     private final BillingService billingService;
+    private final OfferingMapper offeringMapper;
 
     public SemesterService(
             SemesterRepository semesterRepository,
@@ -37,48 +45,168 @@ public class SemesterService {
             SubjectRepository subjectRepository,
             ProfessorRepository professorRepository,
             RegistrationRepository registrationRepository,
-            BillingService billingService) {
+            BillingService billingService,
+            OfferingMapper offeringMapper) {
         this.semesterRepository = semesterRepository;
         this.offeringRepository = offeringRepository;
         this.subjectRepository = subjectRepository;
         this.professorRepository = professorRepository;
         this.registrationRepository = registrationRepository;
         this.billingService = billingService;
+        this.offeringMapper = offeringMapper;
     }
 
+    /** Every semester, the most recent first. */
     public List<SemesterResponse> list() {
-        throw new UnsupportedOperationException("Not implemented yet");
+        return semesterRepository.findAll().stream()
+                .sorted(Comparator.comparing(Semester::getYear)
+                        .thenComparing(Semester::getTerm)
+                        .reversed())
+                .map(SemesterService::toResponse)
+                .toList();
     }
 
     public SemesterResponse get(String id) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        return toResponse(findSemester(id));
     }
 
     public SemesterResponse create(SemesterRequest request) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        if (semesterRepository.existsByYearAndTerm(request.year(), request.term())) {
+            throw new FieldErrorException(HttpStatus.CONFLICT, "term", "Semester already registered.");
+        }
+
+        Semester semester = new Semester();
+        semester.setYear(request.year());
+        semester.setTerm(request.term());
+
+        return toResponse(semesterRepository.save(semester));
     }
 
     public List<OfferingResponse> listOfferings(String semesterId) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        findSemester(semesterId);
+        return offeringMapper.toResponses(offeringRepository.findBySemesterId(semesterId));
     }
 
     public OfferingResponse addOffering(String semesterId, OfferingRequest request) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        Semester semester = findSemester(semesterId);
+        checkCurriculumEditable(semester);
+        checkOffering(semesterId, request, null);
+
+        SubjectOffering offering = new SubjectOffering();
+        offering.setSemesterId(semesterId);
+        offering.setSubjectId(request.subjectId());
+        offering.setProfessorId(request.professorId());
+
+        return offeringMapper.toResponse(offeringRepository.save(offering));
     }
 
     public OfferingResponse updateOffering(String semesterId, String offeringId, OfferingRequest request) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        Semester semester = findSemester(semesterId);
+        SubjectOffering offering = findOffering(semesterId, offeringId);
+        checkCurriculumEditable(semester);
+        checkOffering(semesterId, request, offering);
+
+        offering.setSubjectId(request.subjectId());
+        offering.setProfessorId(request.professorId());
+
+        return offeringMapper.toResponse(offeringRepository.save(offering));
     }
 
     public void removeOffering(String semesterId, String offeringId) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        Semester semester = findSemester(semesterId);
+        SubjectOffering offering = findOffering(semesterId, offeringId);
+        checkCurriculumEditable(semester);
+
+        offeringRepository.delete(offering);
     }
 
+    /**
+     * Opens the enrollment period: only from PLANNING, with at least one
+     * offering, and while no other semester has its period open.
+     */
     public SemesterResponse openEnrollment(String semesterId, EnrollmentPeriodRequest request) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        Semester semester = findSemester(semesterId);
+
+        if (semester.getStatus() != SemesterStatus.PLANNING) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Enrollment period was already opened.");
+        }
+
+        if (!request.enrollmentEnd().isAfter(request.enrollmentStart())) {
+            throw new FieldErrorException(
+                    HttpStatus.BAD_REQUEST,
+                    "enrollmentEnd",
+                    "End date must be after start date.");
+        }
+
+        if (offeringRepository.findBySemesterId(semesterId).isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Curriculum has no offerings.");
+        }
+
+        if (semesterRepository.findFirstByStatus(SemesterStatus.ENROLLMENT_OPEN).isPresent()) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Another semester already has its enrollment period open.");
+        }
+
+        semester.openEnrollment(request.enrollmentStart(), request.enrollmentEnd());
+
+        return toResponse(semesterRepository.save(semester));
     }
 
+    /** Implemented with the enrollment module (US09). */
     public SemesterResponse closeEnrollment(String semesterId) {
         throw new UnsupportedOperationException("Not implemented yet");
+    }
+
+    private Semester findSemester(String id) {
+        return semesterRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Semester not found."));
+    }
+
+    private SubjectOffering findOffering(String semesterId, String offeringId) {
+        return offeringRepository.findById(offeringId)
+                .filter(offering -> offering.getSemesterId().equals(semesterId))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Offering not found."));
+    }
+
+    private static void checkCurriculumEditable(Semester semester) {
+        if (!semester.canEditCurriculum()) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Curriculum can only change before the enrollment period opens.");
+        }
+    }
+
+    /** The subject exists and is not offered twice; the professor is active. */
+    private void checkOffering(String semesterId, OfferingRequest request, SubjectOffering current) {
+        if (!subjectRepository.existsById(request.subjectId())) {
+            throw new FieldErrorException(HttpStatus.BAD_REQUEST, "subjectId", "Subject not found.");
+        }
+
+        boolean subjectChanged = current == null || !current.getSubjectId().equals(request.subjectId());
+
+        if (subjectChanged && offeringRepository.existsBySemesterIdAndSubjectId(semesterId, request.subjectId())) {
+            throw new FieldErrorException(
+                    HttpStatus.CONFLICT,
+                    "subjectId",
+                    "Subject already offered in this semester.");
+        }
+
+        if (professorRepository.findActiveProfessor(request.professorId()).isEmpty()) {
+            throw new FieldErrorException(HttpStatus.BAD_REQUEST, "professorId", "Professor not found.");
+        }
+    }
+
+    static SemesterResponse toResponse(Semester semester) {
+        return new SemesterResponse(
+                semester.getId(),
+                semester.getYear(),
+                semester.getTerm(),
+                semester.getLabel(),
+                semester.getEnrollmentStart(),
+                semester.getEnrollmentEnd(),
+                semester.getStatus(),
+                semester.isEnrollmentOpen(LocalDate.now()),
+                semester.getClosedAt());
     }
 }

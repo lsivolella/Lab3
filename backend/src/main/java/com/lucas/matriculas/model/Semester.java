@@ -91,12 +91,12 @@ public class Semester {
 
     /** Display name, such as "2027/1". */
     public String getLabel() {
-        throw new UnsupportedOperationException("Not implemented yet");
+        return year + "/" + term;
     }
 
     /** The curriculum (offerings) can change only before enrollment opens. */
     public boolean canEditCurriculum() {
-        throw new UnsupportedOperationException("Not implemented yet");
+        return status == SemesterStatus.PLANNING;
     }
 
     /**
@@ -104,16 +104,33 @@ public class Semester {
      * date after the start date.
      */
     public void openEnrollment(LocalDate start, LocalDate end) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        if (status != SemesterStatus.PLANNING) {
+            throw new IllegalStateException("Enrollment can only be opened while planning.");
+        }
+
+        if (!end.isAfter(start)) {
+            throw new IllegalArgumentException("End date must be after start date.");
+        }
+
+        enrollmentStart = start;
+        enrollmentEnd = end;
+        status = SemesterStatus.ENROLLMENT_OPEN;
     }
 
     /** Whether students can enroll or cancel today. */
     public boolean isEnrollmentOpen(LocalDate today) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        return status == SemesterStatus.ENROLLMENT_OPEN
+                && !today.isBefore(enrollmentStart)
+                && !today.isAfter(enrollmentEnd);
     }
 
     /** Closes the enrollment period. Allowed only while ENROLLMENT_OPEN. */
     public void close(Instant now) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        if (status != SemesterStatus.ENROLLMENT_OPEN) {
+            throw new IllegalStateException("Only an open enrollment period can be closed.");
+        }
+
+        status = SemesterStatus.CLOSED;
+        closedAt = now;
     }
 }
