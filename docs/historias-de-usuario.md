@@ -83,7 +83,7 @@ Histórias do **Matrículas — Sistema de Matrículas Universitárias**, no for
 
 - O cadastro pede nome, e-mail e uma **senha inicial**, que o professor pode trocar depois (US02).
 - O e-mail não pode estar em uso por outro usuário.
-- Um professor responsável por oferta no semestre corrente não pode ser excluído.
+- Um professor responsável por oferta em um semestre em andamento (em planejamento ou com matrículas abertas) não pode ser excluído; quem lecionou apenas em semestres encerrados tem a conta desativada, para manter o histórico.
 
 ## US06 — Manter alunos
 
@@ -94,6 +94,7 @@ Histórias do **Matrículas — Sistema de Matrículas Universitárias**, no for
 - O cadastro pede nome, e-mail, **número de matrícula**, **curso** e uma **senha inicial**, que o aluno pode trocar depois (US02).
 - O e-mail e o número de matrícula não podem estar em uso.
 - Um aluno com matrículas em disciplinas não é apagado: a conta é desativada (exclusão lógica) e ele não consegue mais entrar.
+- Um aluno matriculado em um semestre em andamento não pode ser excluído, pois suas inscrições ocupam vagas.
 
 ## US07 — Gerar o currículo do semestre
 
@@ -224,3 +225,4 @@ Histórias do **Matrículas — Sistema de Matrículas Universitárias**, no for
 | Versão | Data       | Entrega           | Alterações      |
 | ------ | ---------- | ----------------- | --------------- |
 | v1     | 02/12/2026 | Modelo de Análise | Versão inicial. |
+| v2     | 02/12/2026 | Protótipo         | US05 e US06: regras de exclusão de professores e alunos com semestre em andamento. |
