@@ -41,6 +41,11 @@
     - [Diagrama de Casos de Uso](#-diagrama-de-casos-de-uso)
     - [Histórias de Usuário](#-histórias-de-usuário)
 - [Tecnologias Utilizadas](#-tecnologias-utilizadas)
+- [Instalação e Execução](#-instalação-e-execução)
+    - [Variáveis de Ambiente](#-variáveis-de-ambiente)
+    - [Como Executar a Aplicação](#-como-executar-a-aplicação)
+    - [Contas de Demonstração](#-contas-de-demonstração)
+    - [Testes](#-testes)
 - [Autores](#-autores)
 - [Contribuição](#-contribuição)
 - [Agradecimentos](#-agradecimentos)
@@ -235,15 +240,87 @@ Os critérios de aceitação de cada história estão em [docs/historias-de-usua
 
 ### 💻 Front-end
 
-- **Framework:** React
+- **Framework:** React 19 com TypeScript
 - **Build tool:** Vite
+- **Rotas:** React Router
+- **Estilo:** Tailwind CSS
 
 ### 🖥 Back-end
 
 - **Linguagem/Runtime:** Java 25
-- **Framework:** Spring Boot 4.0.x
+- **Framework:** Spring Boot 4.0.x (Web MVC, Security, Validation, Data MongoDB)
 - **Build e dependências:** Apache Maven
 - **Banco de dados:** MongoDB Atlas
+- **Documentação da API:** springdoc-openapi (Swagger UI)
+
+---
+
+## 🔧 Instalação e Execução
+
+### Pré-requisitos
+
+- **Java JDK 25** (backend; o Maven Wrapper do projeto baixa o Maven)
+- **Node.js** LTS com **npm** (frontend)
+- Um cluster **MongoDB Atlas** (o plano gratuito M0 basta)
+
+### 🔑 Variáveis de Ambiente
+
+O backend lê os segredos de `backend/.env`, que é ignorado pelo Git. Copie o exemplo e preencha a _connection string_ do Atlas (**Database → Connect → Drivers**):
+
+```bash
+cp backend/.env.example backend/.env
+```
+
+| Variável                  | Descrição                                                        |
+| ------------------------- | ---------------------------------------------------------------- |
+| `MONGODB_URI`             | _Connection string_ do Atlas, com usuário e senha do banco.      |
+| `MONGODB_DATABASE`        | Nome do banco (padrão: `matriculas`).                            |
+| `SEED_SECRETARY_EMAIL`    | E-mail da conta da secretaria criada na primeira execução.       |
+| `SEED_SECRETARY_PASSWORD` | Senha dessa conta. Sem ela, a conta não é criada.                |
+| `SEED_DEMO_PASSWORD`      | Senha do professor e do aluno de demonstração.                   |
+
+> [!IMPORTANT]
+> Escreva os valores sem aspas: o arquivo é lido como `.properties`, e as aspas passariam a fazer parte do valor.
+
+### ⚡ Como Executar a Aplicação
+
+Em dois terminais:
+
+```bash
+# Terminal 1 - backend (http://localhost:8080)
+cd backend
+./mvnw spring-boot:run
+```
+
+```bash
+# Terminal 2 - frontend (http://localhost:5173)
+cd frontend
+npm install
+npm run dev
+```
+
+O frontend encaminha as chamadas `/api` para o backend (proxy do Vite). A documentação da API (Swagger UI) fica em **http://localhost:8080/docs**.
+
+### 🔐 Contas de Demonstração
+
+Ninguém se cadastra sozinho: a secretaria cria professores e alunos. Na primeira execução, o backend cria as contas abaixo (apenas as que ainda não existem), com as senhas definidas no `.env`:
+
+| Perfil     | E-mail                      | Observação                                       |
+| ---------- | --------------------------- | ------------------------------------------------ |
+| Secretaria | `secretaria@matriculas.edu` | Conta inicial da secretaria (`SEED_SECRETARY_*`). |
+| Professor  | `professor@matriculas.edu`  | Ana Ribeiro.                                     |
+| Aluno      | `aluno@matriculas.edu`      | Bruno Almeida, do curso Engenharia de Software.  |
+
+O login usa sessão (cookie `JSESSIONID`) com proteção CSRF; cada área da API é liberada apenas para o perfil correspondente.
+
+### 🧪 Testes
+
+```bash
+cd backend
+./mvnw test
+```
+
+Os testes de login (`AuthControllerTests`) não precisam do banco; o teste `contextLoads` conecta ao Atlas configurado no `.env`.
 
 ---
 
