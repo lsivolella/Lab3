@@ -6,6 +6,8 @@ import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { ProfessorsPage } from './pages/ProfessorsPage';
 import { ProfilePage } from './pages/ProfilePage';
+import { SemesterPage } from './pages/SemesterPage';
+import { SemestersPage } from './pages/SemestersPage';
 import { StudentsPage } from './pages/StudentsPage';
 import { SubjectsPage } from './pages/SubjectsPage';
 import { PublicOnly, RequireAuth, RequireRole } from './routes/guards';
@@ -36,6 +38,14 @@ const router = createBrowserRouter([
                                 element: <ProfessorsPage />,
                             },
                             { path: '/alunos', element: <StudentsPage /> },
+                            {
+                                path: '/semestres',
+                                element: <SemestersPage />,
+                            },
+                            {
+                                path: '/semestres/:id',
+                                element: <SemesterPage />,
+                            },
                         ],
                     },
                 ],

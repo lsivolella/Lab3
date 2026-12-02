@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useResource } from './useResource';
 
 interface ListState<T> {
+    /** Null while loading. */
     items: T[] | null;
     error: string | null;
     /** Loads the list again, e.g. after a create, update or delete. */
@@ -9,22 +10,11 @@ interface ListState<T> {
 
 /** Loads a list from the API when the page opens. */
 export function useList<T>(load: () => Promise<T[]>): ListState<T> {
-    const [items, setItems] = useState<T[] | null>(null);
-    const [error, setError] = useState<string | null>(null);
+    const { data, error, reload } = useResource(load);
 
-    const reload = useCallback(async () => {
-        try {
-            setItems(await load());
-            setError(null);
-        } catch {
-            setError('Não foi possível carregar a lista.');
-        }
-    }, [load]);
-
-    useEffect(() => {
-        // eslint-disable-next-line react-hooks/set-state-in-effect -- loads data from the API
-        void reload();
-    }, [reload]);
-
-    return { items, error, reload };
+    return {
+        items: data,
+        error: error && 'Não foi possível carregar a lista.',
+        reload,
+    };
 }

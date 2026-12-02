@@ -52,6 +52,7 @@ const FEATURES: Record<Role, Feature[]> = {
             icon: CalendarRange,
             title: 'Semestres e matrículas',
             text: 'Monte o currículo do semestre e abra ou encerre o período de matrículas.',
+            to: '/semestres',
         },
     ],
     STUDENT: [

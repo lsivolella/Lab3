@@ -1,5 +1,6 @@
 import {
     BookOpen,
+    CalendarRange,
     GraduationCap,
     House,
     Library,
@@ -27,6 +28,7 @@ const ROLE_ITEMS: Record<Role, NavItem[]> = {
         { to: '/disciplinas', label: 'Disciplinas', icon: BookOpen },
         { to: '/professores', label: 'Professores', icon: Presentation },
         { to: '/alunos', label: 'Alunos', icon: Users },
+        { to: '/semestres', label: 'Semestres', icon: CalendarRange },
     ],
     STUDENT: [],
     PROFESSOR: [],
@@ -85,7 +87,7 @@ export function AppLayout() {
                     <NavLink
                         key={to}
                         to={to}
-                        end
+                        end={to === '/'}
                         className={navClass}
                         title={label}
                     >

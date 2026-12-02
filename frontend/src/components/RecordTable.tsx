@@ -32,6 +32,8 @@ export function RecordTable<T extends { id: string }>({
     onDelete,
     readOnly,
 }: RecordTableProps<T>) {
+    const hasActions = Boolean(onEdit ?? onDelete);
+
     if (error) {
         return <Alert>{error}</Alert>;
     }
@@ -62,9 +64,11 @@ export function RecordTable<T extends { id: string }>({
                                 {column.header}
                             </th>
                         ))}
-                        <th scope="col" className="px-6 py-4">
-                            <span className="sr-only">Ações</span>
-                        </th>
+                        {hasActions && (
+                            <th scope="col" className="px-6 py-4">
+                                <span className="sr-only">Ações</span>
+                            </th>
+                        )}
                     </tr>
                 </thead>
                 <tbody className="divide-y divide-cream-100">
@@ -78,44 +82,48 @@ export function RecordTable<T extends { id: string }>({
                                     {column.cell(item)}
                                 </td>
                             ))}
-                            <td className="px-6 py-3">
-                                {!readOnly?.(item) && (
-                                    <div className="flex justify-end gap-1">
-                                        {onEdit && (
-                                            <button
-                                                type="button"
-                                                title="Editar"
-                                                onClick={() => onEdit(item)}
-                                                className="grid size-9 place-items-center rounded-xl text-ink-500 transition-colors hover:bg-cream-100 hover:text-ink-900"
-                                            >
-                                                <Pencil
-                                                    className="size-4"
-                                                    aria-hidden="true"
-                                                />
-                                                <span className="sr-only">
-                                                    Editar
-                                                </span>
-                                            </button>
-                                        )}
-                                        {onDelete && (
-                                            <button
-                                                type="button"
-                                                title="Excluir"
-                                                onClick={() => onDelete(item)}
-                                                className="grid size-9 place-items-center rounded-xl text-ink-500 transition-colors hover:bg-red-50 hover:text-red-600"
-                                            >
-                                                <Trash2
-                                                    className="size-4"
-                                                    aria-hidden="true"
-                                                />
-                                                <span className="sr-only">
-                                                    Excluir
-                                                </span>
-                                            </button>
-                                        )}
-                                    </div>
-                                )}
-                            </td>
+                            {hasActions && (
+                                <td className="px-6 py-3">
+                                    {!readOnly?.(item) && (
+                                        <div className="flex justify-end gap-1">
+                                            {onEdit && (
+                                                <button
+                                                    type="button"
+                                                    title="Editar"
+                                                    onClick={() => onEdit(item)}
+                                                    className="grid size-9 place-items-center rounded-xl text-ink-500 transition-colors hover:bg-cream-100 hover:text-ink-900"
+                                                >
+                                                    <Pencil
+                                                        className="size-4"
+                                                        aria-hidden="true"
+                                                    />
+                                                    <span className="sr-only">
+                                                        Editar
+                                                    </span>
+                                                </button>
+                                            )}
+                                            {onDelete && (
+                                                <button
+                                                    type="button"
+                                                    title="Excluir"
+                                                    onClick={() =>
+                                                        onDelete(item)
+                                                    }
+                                                    className="grid size-9 place-items-center rounded-xl text-ink-500 transition-colors hover:bg-red-50 hover:text-red-600"
+                                                >
+                                                    <Trash2
+                                                        className="size-4"
+                                                        aria-hidden="true"
+                                                    />
+                                                    <span className="sr-only">
+                                                        Excluir
+                                                    </span>
+                                                </button>
+                                            )}
+                                        </div>
+                                    )}
+                                </td>
+                            )}
                         </tr>
                     ))}
                 </tbody>

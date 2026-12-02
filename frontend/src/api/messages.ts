@@ -30,7 +30,32 @@ const MESSAGES: Record<string, string> = {
     'Registration number already registered.':
         'Este número de matrícula já está em uso.',
 
+    // Semesters and curriculum
+    'Semester not found.': 'Semestre não encontrado.',
+    'Semester already registered.': 'Este semestre já está cadastrado.',
+    'Offering not found.': 'Oferta não encontrada.',
+    'Subject already offered in this semester.':
+        'Esta disciplina já está no currículo do semestre.',
+    'Curriculum can only change before the enrollment period opens.':
+        'O currículo só pode mudar antes da abertura do período de matrículas.',
+    'Curriculum has no offerings.':
+        'Oferte ao menos uma disciplina antes de abrir o período de matrículas.',
+    'Enrollment period was already opened.':
+        'O período de matrículas deste semestre já foi aberto.',
+    'Another semester already has its enrollment period open.':
+        'Outro semestre já está com o período de matrículas aberto.',
+    'End date must be after start date.':
+        'A data de término deve ser posterior à de início.',
+
     // Validation (per field)
+    'Year is required.': 'Informe o ano.',
+    'Year must be between 2000 and 2100.': 'Informe um ano entre 2000 e 2100.',
+    'Term is required.': 'Escolha o semestre.',
+    'Term must be 1 or 2.': 'O semestre deve ser 1 ou 2.',
+    'Subject is required.': 'Escolha a disciplina.',
+    'Professor is required.': 'Escolha o professor.',
+    'Start date is required.': 'Informe a data de início.',
+    'End date is required.': 'Informe a data de término.',
     'Name is required.': 'Informe o nome.',
     'Name must be at most 150 characters.':
         'O nome deve ter no máximo 150 caracteres.',

@@ -13,3 +13,27 @@ const money = new Intl.NumberFormat('pt-BR', {
 export function formatMoney(value: number): string {
     return money.format(value);
 }
+
+/** "2027-01-10" -> "10/01/2027" (ISO date from the API, no time zone shift). */
+export function formatDate(isoDate: string): string {
+    const [year, month, day] = isoDate.split('-');
+    return `${day}/${month}/${year}`;
+}
+
+/** "10/01/2027 a 24/01/2027", or null before the dates are set. */
+export function formatPeriod(period: {
+    enrollmentStart: string | null;
+    enrollmentEnd: string | null;
+}): string | null {
+    return period.enrollmentStart && period.enrollmentEnd
+        ? `${formatDate(period.enrollmentStart)} a ${formatDate(period.enrollmentEnd)}`
+        : null;
+}
+
+/** Today as an ISO date (yyyy-mm-dd) in the local time zone. */
+export function todayIso(): string {
+    const now = new Date();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const day = String(now.getDate()).padStart(2, '0');
+    return `${now.getFullYear()}-${month}-${day}`;
+}

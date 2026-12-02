@@ -10,6 +10,8 @@ interface ConfirmDeleteProps {
     /** Calls the API; a rejection shows its message in the dialog. */
     onConfirm: () => Promise<void>;
     onClose: () => void;
+    /** Text of the confirm button. */
+    confirmLabel?: string;
 }
 
 /** Asks before deleting a record and shows why the API refused it, if it did. */
@@ -18,6 +20,7 @@ export function ConfirmDelete({
     children,
     onConfirm,
     onClose,
+    confirmLabel = 'Excluir',
 }: ConfirmDeleteProps) {
     const [deleting, setDeleting] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -49,7 +52,7 @@ export function ConfirmDelete({
                         loading={deleting}
                         onClick={handleConfirm}
                     >
-                        Excluir
+                        {confirmLabel}
                     </Button>
                 </div>
             </div>
