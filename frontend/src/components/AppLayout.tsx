@@ -1,14 +1,18 @@
 import {
+    BookOpen,
     GraduationCap,
     House,
+    Library,
     LogOut,
+    Presentation,
     UserRound,
+    Users,
     type LucideIcon,
 } from 'lucide-react';
 import { useState } from 'react';
 import { NavLink, Outlet } from 'react-router';
 import { useAuth } from '../hooks/useAuth';
-import { ROLE_LABEL, type UserResponse } from '../types/user';
+import { ROLE_LABEL, type Role, type UserResponse } from '../types/user';
 
 interface NavItem {
     to: string;
@@ -16,14 +20,23 @@ interface NavItem {
     icon: LucideIcon;
 }
 
-/**
- * Menu of each profile. For now every profile has the same two pages; the
- * pages of each role (courses, registration, classes) join this list as they
- * are built.
- */
+/** Pages of each profile, between "Início" and the account page. */
+const ROLE_ITEMS: Record<Role, NavItem[]> = {
+    SECRETARY: [
+        { to: '/cursos', label: 'Cursos', icon: Library },
+        { to: '/disciplinas', label: 'Disciplinas', icon: BookOpen },
+        { to: '/professores', label: 'Professores', icon: Presentation },
+        { to: '/alunos', label: 'Alunos', icon: Users },
+    ],
+    STUDENT: [],
+    PROFESSOR: [],
+};
+
+/** Menu of each profile. */
 function navItems(user: UserResponse): NavItem[] {
     return [
         { to: '/', label: 'Início', icon: House },
+        ...ROLE_ITEMS[user.role],
         {
             to: '/perfil',
             label: user.role === 'SECRETARY' ? 'Minha conta' : 'Meu perfil',

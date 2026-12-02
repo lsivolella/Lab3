@@ -1,10 +1,14 @@
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router';
 import { AppLayout } from './components/AppLayout';
 import { AuthProvider } from './context/AuthProvider';
+import { CoursesPage } from './pages/CoursesPage';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
+import { ProfessorsPage } from './pages/ProfessorsPage';
 import { ProfilePage } from './pages/ProfilePage';
-import { PublicOnly, RequireAuth } from './routes/guards';
+import { StudentsPage } from './pages/StudentsPage';
+import { SubjectsPage } from './pages/SubjectsPage';
+import { PublicOnly, RequireAuth, RequireRole } from './routes/guards';
 
 const router = createBrowserRouter([
     {
@@ -19,6 +23,21 @@ const router = createBrowserRouter([
                 children: [
                     { path: '/', element: <HomePage /> },
                     { path: '/perfil', element: <ProfilePage /> },
+                    {
+                        element: <RequireRole roles={['SECRETARY']} />,
+                        children: [
+                            { path: '/cursos', element: <CoursesPage /> },
+                            {
+                                path: '/disciplinas',
+                                element: <SubjectsPage />,
+                            },
+                            {
+                                path: '/professores',
+                                element: <ProfessorsPage />,
+                            },
+                            { path: '/alunos', element: <StudentsPage /> },
+                        ],
+                    },
                 ],
             },
         ],

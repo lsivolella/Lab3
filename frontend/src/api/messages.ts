@@ -9,7 +9,47 @@ const MESSAGES: Record<string, string> = {
     'User not found.': 'Usuário não encontrado.',
     'Email already registered.': 'Este e-mail já está cadastrado.',
 
+    // Secretary records
+    'Already registered.': 'Este registro já existe.',
+    'Course not found.': 'Curso não encontrado.',
+    'Course name already registered.': 'Já existe um curso com este nome.',
+    'Course has students and cannot be deleted.':
+        'O curso tem alunos vinculados e não pode ser excluído.',
+    'Subject not found.': 'Disciplina não encontrada.',
+    'Subject code already registered.':
+        'Já existe uma disciplina com este código.',
+    'Subject has been offered and cannot be deleted.':
+        'A disciplina já foi ofertada em um semestre e não pode ser excluída.',
+    'Professor not found.': 'Professor não encontrado.',
+    'Professor teaches in a semester in progress and cannot be deleted.':
+        'O professor leciona em um semestre em andamento e não pode ser excluído.',
+    'Student not found.': 'Aluno não encontrado.',
+    'Student account is deactivated.': 'A conta deste aluno está desativada.',
+    'Student is registered in a semester in progress and cannot be deleted.':
+        'O aluno está matriculado no semestre em andamento e não pode ser excluído.',
+    'Registration number already registered.':
+        'Este número de matrícula já está em uso.',
+
     // Validation (per field)
+    'Name is required.': 'Informe o nome.',
+    'Name must be at most 150 characters.':
+        'O nome deve ter no máximo 150 caracteres.',
+    'Email must be at most 254 characters.':
+        'O e-mail deve ter no máximo 254 caracteres.',
+    'Code is required.': 'Informe o código.',
+    'Code must be at most 20 characters.':
+        'O código deve ter no máximo 20 caracteres.',
+    'Credits are required.': 'Informe os créditos.',
+    'Credits must be greater than zero.':
+        'Os créditos devem ser maiores que zero.',
+    'Price is required.': 'Informe o valor.',
+    'Price cannot be negative.': 'O valor não pode ser negativo.',
+    'Price must have up to 8 digits and 2 decimals.':
+        'O valor deve ter até 8 dígitos e 2 casas decimais.',
+    'Registration number is required.': 'Informe o número de matrícula.',
+    'Registration number must be at most 20 characters.':
+        'A matrícula deve ter no máximo 20 caracteres.',
+    'Course is required.': 'Escolha o curso.',
     'Email is required.': 'Informe o e-mail.',
     'Invalid email.': 'E-mail inválido.',
     'Password is required.': 'Informe a senha.',

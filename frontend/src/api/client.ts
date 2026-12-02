@@ -77,3 +77,27 @@ export async function api<T>(
 
     return data as T;
 }
+
+/** Calls of a resource answered on /api/<resource> and /api/<resource>/{id}. */
+export interface Crud<Response, Request> {
+    list: () => Promise<Response[]>;
+    create: (request: Request) => Promise<Response>;
+    update: (id: string, request: Request) => Promise<Response>;
+    remove: (id: string) => Promise<void>;
+}
+
+export function crud<Response, Request>(
+    resource: string,
+): Crud<Response, Request> {
+    return {
+        list: () => api<Response[]>(`/${resource}`),
+        create: (request) =>
+            api<Response>(`/${resource}`, { method: 'POST', body: request }),
+        update: (id, request) =>
+            api<Response>(`/${resource}/${id}`, {
+                method: 'PUT',
+                body: request,
+            }),
+        remove: (id) => api<void>(`/${resource}/${id}`, { method: 'DELETE' }),
+    };
+}
